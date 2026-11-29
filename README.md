@@ -3,7 +3,7 @@
 Group members:
 - Judith Urbieta (judithurbieta01)
 - Mario López (mariolopezz1)
-- Ralf Aron Rebane (rebanovkyy)
+- Ralf Aron Rebane (rebanovskyy)
 - [Nombre Helena] ([usuario Helena])
 
 Datasets:
