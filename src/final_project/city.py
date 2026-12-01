@@ -31,9 +31,15 @@ class City:
             seller = self.hosts[int(t["seller_id"])]
             place = self.places[int(t["place_id"])]
 
+                        # ORIGINAL RULE: the buyer pays the full bid (all his profits)
+            # price = t["bid_price"]
+
+            # NEW RULE: the buyer pays only the asking price
+            price = t["bid_price"] - t["spread"]
+
             # The buyer pays and the seller gets paid
-            buyer.profits -= t["bid_price"]
-            seller.profits += t["bid_price"]
+            buyer.profits -= price
+            seller.profits += price
 
             # Ownership changes
             buyer.assets.add(place.place_id)
@@ -41,7 +47,7 @@ class City:
             place.host_id = buyer.host_id
 
             # Record the sale in the price history
-            place.price[self.step] = t["bid_price"]
+            place.price[self.step] = price
 
     def approve_bids(self, bids):
         """Sort bids by spread and approve the valid ones."""

@@ -123,5 +123,7 @@ plt.xlabel("Hosts (sorted by number of places)")
 plt.ylabel("Number of places owned")
 plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
 plt.tight_layout()
-plt.savefig("reports/graph2_v0.png")
+# Saved as v1 with the NEW rule (v0 was generated with the original rule)
+plt.savefig("reports/graph2_v1.png")
 plt.show()
+
