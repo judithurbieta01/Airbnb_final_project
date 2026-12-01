@@ -8,10 +8,12 @@ from final_project.place import Place
 class City:
     """Holds all places and hosts and runs the monthly market steps."""
 
-    def __init__(self, size, area_rates):
+    def __init__(self, size, area_rates, new_rule=False):
         self.size = size
         self.area_rates = area_rates
         self.step = 0
+        # False = original rule, True = proposed new rule
+        self.new_rule = new_rule
 
     def initialize(self):
         """Create one Place and one Host for every cell of the grid."""
@@ -31,11 +33,12 @@ class City:
             seller = self.hosts[int(t["seller_id"])]
             place = self.places[int(t["place_id"])]
 
-                        # ORIGINAL RULE: the buyer pays the full bid (all his profits)
-            # price = t["bid_price"]
-
-            # NEW RULE: the buyer pays only the asking price
-            price = t["bid_price"] - t["spread"]
+            if self.new_rule:
+                # NEW RULE: the buyer pays only the asking price
+                price = t["bid_price"] - t["spread"]
+            else:
+                # ORIGINAL RULE: the buyer pays the full bid (all profits)
+                price = t["bid_price"]
 
             # The buyer pays and the seller gets paid
             buyer.profits -= price

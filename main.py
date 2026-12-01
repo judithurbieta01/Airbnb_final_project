@@ -1,12 +1,9 @@
-"""Run the Airbnb-style market simulation and save graph1.png."""
+"""Run the market simulation and save graph1, graph2_v0 and graph2_v1."""
 import random
 
 import matplotlib.pyplot as plt
 
 from final_project.city import City
-
-# Fixed seed so the results are the same every time we run the code
-random.seed(42)
 
 area_rates = {
     0: (100, 200),
@@ -15,115 +12,71 @@ area_rates = {
     3: (150, 450),
 }
 
-city = City(size=10, area_rates=area_rates)
-city.initialize()
+COLORS = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
 
-# Simulate 15 years = 180 monthly steps
-for _ in range(180):
-    city.iterate()
 
-# Wealth of each host = profits + latest sale price of every owned place
-wealth = []
-for host in city.hosts:
-    assets_value = 0
-    for pid in host.assets:
-        place = city.places[pid]
-        assets_value += place.price[max(place.price.keys())]
-    wealth.append({
-        "host_id": host.host_id,
-        "area": host.area,
-        "wealth": host.profits + assets_value,
-    })
+def run_simulation(new_rule):
+    """Simulate 15 years (180 months). Same seed -> same results."""
+    random.seed(42)
+    city = City(size=10, area_rates=area_rates, new_rule=new_rule)
+    city.initialize()
+    for _ in range(180):
+        city.iterate()
+    return city
 
-# Sort from smallest to largest wealth
-wealth.sort(key=lambda w: w["wealth"])
 
-# Colour of each bar = area of origin
-colors = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
-bar_colors = [colors[w["area"]] for w in wealth]
+def legend():
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in COLORS.values()]
+    plt.legend(handles, [f"Area {a}" for a in COLORS], title="Area of origin")
 
-plt.figure(figsize=(14, 6))
-plt.bar(range(len(wealth)), [w["wealth"] for w in wealth], color=bar_colors)
-plt.title("Host wealth after 15 years (sorted)")
-plt.xlabel("Hosts (sorted by wealth)")
-plt.ylabel("Wealth")
-handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors.values()]
-plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
-plt.tight_layout()
-plt.savefig("reports/graph1.png")
-plt.show()
-"""Run the Airbnb-style market simulation and save graph1.png."""
-import random
 
-import matplotlib.pyplot as plt
+def graph_wealth(city, filename):
+    """Bars = hosts sorted by wealth (profits + latest price of assets)."""
+    wealth = []
+    for host in city.hosts:
+        assets_value = sum(
+            city.places[pid].price[max(city.places[pid].price)]
+            for pid in host.assets)
+        wealth.append((host.profits + assets_value, host.area))
+    wealth.sort()
 
-from final_project.city import City
+    plt.figure(figsize=(14, 6))
+    plt.bar(range(len(wealth)), [w[0] for w in wealth],
+            color=[COLORS[w[1]] for w in wealth])
+    plt.title("Host wealth after 15 years (sorted)")
+    plt.xlabel("Hosts (sorted by wealth)")
+    plt.ylabel("Wealth")
+    legend()
+    plt.tight_layout()
+    plt.savefig(filename)
+    plt.close()
 
-# Fixed seed so the results are the same every time we run the code
-random.seed(42)
 
-area_rates = {
-    0: (100, 200),
-    1: (50, 250),
-    2: (250, 350),
-    3: (150, 450),
-}
+def graph_ownership(city, filename, title):
+    """Bars = hosts sorted by number of places they own."""
+    owned = sorted((len(h.assets), h.area) for h in city.hosts)
 
-city = City(size=10, area_rates=area_rates)
-city.initialize()
+    plt.figure(figsize=(14, 6))
+    plt.bar(range(len(owned)), [o[0] for o in owned],
+            color=[COLORS[o[1]] for o in owned])
+    plt.title(title)
+    plt.xlabel("Hosts (sorted by number of places)")
+    plt.ylabel("Number of places owned")
+    legend()
+    plt.tight_layout()
+    plt.savefig(filename)
+    plt.close()
 
-# Simulate 15 years = 180 monthly steps
-for _ in range(180):
-    city.iterate()
 
-# Wealth of each host = profits + latest sale price of every owned place
-wealth = []
-for host in city.hosts:
-    assets_value = 0
-    for pid in host.assets:
-        place = city.places[pid]
-        assets_value += place.price[max(place.price.keys())]
-    wealth.append({
-        "host_id": host.host_id,
-        "area": host.area,
-        "wealth": host.profits + assets_value,
-    })
+# Original rule: graph1 and graph2_v0
+city_v0 = run_simulation(new_rule=False)
+graph_wealth(city_v0, "reports/graph1.png")
+graph_ownership(city_v0, "reports/graph2_v0.png",
+                "Places owned by each host (original rule)")
 
-# Sort from smallest to largest wealth
-wealth.sort(key=lambda w: w["wealth"])
+# New rule: graph2_v1
+city_v1 = run_simulation(new_rule=True)
+graph_ownership(city_v1, "reports/graph2_v1.png",
+                "Places owned by each host (new rule: pay asking price)")
 
-# Colour of each bar = area of origin
-colors = {0: "tab:blue", 1: "tab:orange", 2: "tab:green", 3: "tab:red"}
-bar_colors = [colors[w["area"]] for w in wealth]
-
-plt.figure(figsize=(14, 6))
-plt.bar(range(len(wealth)), [w["wealth"] for w in wealth], color=bar_colors)
-plt.title("Host wealth after 15 years (sorted)")
-plt.xlabel("Hosts (sorted by wealth)")
-plt.ylabel("Wealth")
-handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors.values()]
-plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
-plt.tight_layout()
-plt.savefig("reports/graph1.png")
-plt.show()
-
-# ---------- Graph 2 (v0): number of places owned by each host ----------
-n_assets = [len(host.assets) for host in city.hosts]
-areas = [host.area for host in city.hosts]
-
-# Sort hosts from the fewest to the most places owned
-order = sorted(range(len(n_assets)), key=lambda i: n_assets[i])
-sorted_assets = [n_assets[i] for i in order]
-sorted_colors = [colors[areas[i]] for i in order]
-
-plt.figure(figsize=(14, 6))
-plt.bar(range(len(sorted_assets)), sorted_assets, color=sorted_colors)
-plt.title("Places owned by each host after 15 years")
-plt.xlabel("Hosts (sorted by number of places)")
-plt.ylabel("Number of places owned")
-plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
-plt.tight_layout()
-# Saved as v1 with the NEW rule (v0 was generated with the original rule)
-plt.savefig("reports/graph2_v1.png")
-plt.show()
-
+print("Done: graphs saved in reports/")
