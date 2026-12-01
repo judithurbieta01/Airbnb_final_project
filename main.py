@@ -106,3 +106,22 @@ plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
 plt.tight_layout()
 plt.savefig("reports/graph1.png")
 plt.show()
+
+# ---------- Graph 2 (v0): number of places owned by each host ----------
+n_assets = [len(host.assets) for host in city.hosts]
+areas = [host.area for host in city.hosts]
+
+# Sort hosts from the fewest to the most places owned
+order = sorted(range(len(n_assets)), key=lambda i: n_assets[i])
+sorted_assets = [n_assets[i] for i in order]
+sorted_colors = [colors[areas[i]] for i in order]
+
+plt.figure(figsize=(14, 6))
+plt.bar(range(len(sorted_assets)), sorted_assets, color=sorted_colors)
+plt.title("Places owned by each host after 15 years")
+plt.xlabel("Hosts (sorted by number of places)")
+plt.ylabel("Number of places owned")
+plt.legend(handles, [f"Area {a}" for a in colors], title="Area of origin")
+plt.tight_layout()
+plt.savefig("reports/graph2_v0.png")
+plt.show()
