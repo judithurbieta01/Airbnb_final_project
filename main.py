@@ -52,7 +52,7 @@ def graph_wealth(city, filename):
     plt.close()
 
 
-def graph_ownership(city, filename, title):
+def graph_ownership(city, filename, title, ymax):
     """Bars = hosts sorted by number of places they own."""
     owned = sorted((len(h.assets), h.area) for h in city.hosts)
 
@@ -62,6 +62,7 @@ def graph_ownership(city, filename, title):
     plt.title(title)
     plt.xlabel("Hosts (sorted by number of places)")
     plt.ylabel("Number of places owned")
+    plt.ylim(0, ymax)
     legend()
     plt.tight_layout()
     plt.savefig(filename)
@@ -69,14 +70,32 @@ def graph_ownership(city, filename, title):
 
 
 # Original rule: graph1 and graph2_v0
-city_v0 = run_simulation(new_rule=False)
-graph_wealth(city_v0, "reports/graph1.png")
-graph_ownership(city_v0, "reports/graph2_v0.png",
-                "Places owned by each host (original rule)")
 
-# New rule: graph2_v1
+# Run both models with identical initial random seeds.
+city_v0 = run_simulation(new_rule=False)
 city_v1 = run_simulation(new_rule=True)
-graph_ownership(city_v1, "reports/graph2_v1.png",
-                "Places owned by each host (new rule: pay asking price)")
+
+# Use the same vertical axis for a fair comparison.
+ymax = max(
+    max(len(h.assets) for h in city_v0.hosts),
+    max(len(h.assets) for h in city_v1.hosts)
+) + 1
+
+graph_wealth(city_v0, "reports/graph1.png")
+
+graph_ownership(
+    city_v0,
+    "reports/graph2_v0.png",
+    "Places owned by each host (original rule)",
+    ymax
+)
+
+graph_ownership(
+    city_v1,
+    "reports/graph2_v1.png",
+    "Places owned by each host (new rule: pay asking price)",
+    ymax
+)
 
 print("Done: graphs saved in reports/")
+
